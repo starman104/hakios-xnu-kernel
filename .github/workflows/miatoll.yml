@@ -33,7 +33,7 @@ jobs:
 
       - name: Kernel
         run: |
-          python3 tools/hakios-device.py sync
+          [ -d devices/miatoll ] || git clone https://github.com/qdizax-w/hakios-sm7125.git devices/miatoll
           python3 tools/hakios-config.py defconfig miatoll
           xnu/apply.sh
           xnu-deps/setup.sh || { for f in xnu-deps/*.log; do echo "=== $f"; grep -n -iE 'error|not found|No such' $f | head -30; tail -40 $f; done; exit 1; }
@@ -52,7 +52,7 @@ jobs:
           # compile against the SDK. The image steps after that need the real iOS files and fail here:
           # what is wanted is obj/, which is then assembled on the computer that boots the phone (PREBUILT=1)
           mkdir -p sysimage/rootfs/usr/lib
-          python3 tools/hakios-device.py sync
+          [ -d devices/miatoll ] || git clone https://github.com/qdizax-w/hakios-sm7125.git devices/miatoll
           source devices/miatoll/boot.conf
           (cd userland && env FLASHBOOT=1 $USERLAND_VARS ./build.sh) > userland-build.log 2>&1 || true
           ls -la userland/obj
@@ -104,7 +104,7 @@ jobs:
       - name: Mu-Silicium 3.6 with the miatoll port
         run: |
           git config --global user.email ci@localhost && git config --global user.name ci
-          python3 tools/hakios-device.py sync
+          [ -d devices/miatoll ] || git clone https://github.com/qdizax-w/hakios-sm7125.git devices/miatoll
           devices/miatoll/uefi/apply.sh
           python3 -m venv venv && venv/bin/pip install -q -r Mu-Silicium-3.6/pip-requirements.txt
 
